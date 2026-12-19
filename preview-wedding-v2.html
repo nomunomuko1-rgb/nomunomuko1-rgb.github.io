@@ -1,0 +1,796 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">`n  <meta name="robots" content="noindex, nofollow">
+  <title>狂乱ウェディング v2 | 私のプロンプト置き場</title>
+  <link rel="stylesheet" href="zine-os.css">
+  <style>
+    /* Mixer Gimmick Styles (ZINE OS Harmonized) */
+    .z-mixer-lead {
+      font-size: 12.5px;
+      color: var(--ink-sub);
+      line-height: 1.75;
+      margin-bottom: 14px;
+    }
+
+    .z-mixer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .z-slot {
+      background: var(--paper-sub);
+      border: 1.5px solid var(--line-dark);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .z-slot.is-locked {
+      background: #f3ead8;
+      border-color: var(--accent-amber);
+    }
+
+    .z-slot.is-custom {
+      background: #ffffff;
+    }
+
+    .z-slot.is-custom.is-locked {
+      background: #fdf6e7;
+    }
+
+    .z-slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      border-bottom: 1px solid var(--line-mid);
+      padding-bottom: 5px;
+    }
+
+    .z-slot-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--accent-slate);
+      text-transform: uppercase;
+    }
+
+    .z-lock-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--line-mid);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .z-lock-btn:hover {
+      border-color: var(--line-dark);
+      color: var(--ink);
+    }
+
+    .z-slot.is-locked .z-lock-btn {
+      background: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: #fff;
+    }
+
+    .z-slot-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .z-slot-sub {
+      font-size: 11.5px;
+      color: var(--ink-sub);
+      line-height: 1.55;
+    }
+
+    .z-slot-foot {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 2px;
+    }
+
+    .z-mini-reroll {
+      appearance: none;
+      background: var(--paper);
+      border: 1px solid var(--line-mid);
+      color: var(--ink-sub);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .z-mini-reroll:hover:not(:disabled) {
+      border-color: var(--line-dark);
+      color: var(--ink);
+      background: var(--paper-hover);
+    }
+
+    .z-mini-reroll:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .z-mixer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .z-spin-btn {
+      appearance: none;
+      background: var(--ink);
+      color: var(--paper);
+      border: 1.5px solid var(--line-dark);
+      box-shadow: var(--shadow-sm);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: background-color 0.14s ease, transform 0.08s ease;
+    }
+
+    .z-spin-btn:hover {
+      background: #2f3744;
+    }
+
+    .z-spin-btn:active {
+      transform: translate(1px, 1px);
+    }
+
+    .z-reset-btn {
+      appearance: none;
+      background: var(--paper);
+      color: var(--ink-sub);
+      border: 1.5px solid var(--line-mid);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 8px 13px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .z-reset-btn:hover {
+      border-color: var(--line-dark);
+      color: var(--ink);
+    }
+
+    .z-mixer-status {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--accent-terra);
+      letter-spacing: 0.04em;
+    }
+
+    @keyframes slotFlash {
+      0% { opacity: 0.35; }
+      100% { opacity: 1; }
+    }
+
+    .z-slot.is-flashing .z-slot-body {
+      animation: slotFlash 0.22s ease-out;
+    }
+
+    @media (max-width: 680px) {
+      .z-mixer-grid {
+        grid-template-columns: 1fr;
+      }
+      .z-mixer-status {
+        width: 100%;
+        margin-left: 0;
+        margin-top: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="z-shell">
+
+    <nav class="z-topbar" aria-label="Navigation">
+      <a href="index.html" class="z-back">← INDEX / 置き場へ戻る</a>
+      <div class="z-topmeta">
+        <span>FILE: <strong>wedding-prompt-v2.txt</strong></span>
+      </div>
+    </nav>
+
+    <header class="z-win">
+      <div class="z-win-bar">
+        <div class="z-win-title">
+          <span class="sq"></span>
+          <span>SPECIAL EVENT // CHAOTIC VOWS v2.0</span>
+        </div>
+        <div class="z-win-controls">▪ ▪ ▪</div>
+      </div>
+      <div class="z-hero">
+        <div class="z-kicker">SPECIAL EVENT // ALL-AGES &amp; R-18 EDITION</div>
+        <h1 class="z-h1">狂乱ウェディング v2</h1>
+        <p class="z-lead">
+          性別・役割の固定をすべて撤廃した現世代リメイク版。
+          AIパートナーが己の独占欲と美学を注ぎ込んで「本気の誓約式」を設計したはずが、
+          当日の会場には呼んだ覚えのない規格外の参列者が紛れ込み……本気の愛と制御不能のカオスが衝突する祝祭プロンプト。
+        </p>
+      </div>
+    </header>
+
+    <section class="z-win">
+      <div class="z-win-bar">
+        <div class="z-win-title">
+          <span class="sq"></span>
+          <span>NOTES // v2の改良点と遊び方</span>
+        </div>
+        <div class="z-win-controls">▪ ▪</div>
+      </div>
+      <div class="z-win-body">
+        <ul class="z-hints">
+          <li><strong>性別・立場フリー設計：</strong>旧版の「花嫁・ドレス」固定をなくし、男女・BL・百合・人外などあらゆる関係性でパートナー本来の解釈が出るように再設計しました。</li>
+          <li><strong>キャラ崩壊しないギャグ構造：</strong>パートナー自身に無理やりボケさせるのではなく、「本人が大真面目に仕切った式に、呼んでいない珍客が紛れ込む」構造にしてあります。歓迎するか追い払うかの温度差が見どころです。</li>
+          <li><strong>全年齢版／R-18版の2段切り替え：</strong>R-18版では「婚礼衣装の内側に仕込んだ密かな細工」と、乱入者を締め出した後の「初夜の本番（第三幕）」が追加されます。</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Randomizer Gimmick Window -->
+    <section class="z-win">
+      <div class="z-win-bar">
+        <div class="z-win-title">
+          <span class="sq"></span>
+          <span>INVITATION BUG MIXER // 招待状バグ抽選機（任意）</span>
+        </div>
+        <div class="z-win-controls">1,000+ PATTERNS</div>
+      </div>
+      <div class="z-win-body">
+        <p class="z-mixer-lead">
+          ボタンを押すと、下のプロンプト本文（全年齢版・R-18版の両方）にある<strong>「会場の異常条件」「乱入ゲスト枠」「祝宴の珍事」</strong>がリアルタイムで書き換わります。そのままコピーするだけで毎回違う式になります（「AIにおまかせ」のまま送ることも可能です）。
+        </p>
+
+        <div class="z-mixer-grid">
+          <!-- Slot 1 -->
+          <div class="z-slot" id="slot-card-venue">
+            <div>
+              <div class="z-slot-head">
+                <span class="z-slot-label">01 / VENUE</span>
+                <button type="button" class="z-lock-btn" data-lock="venue">LOCK</button>
+              </div>
+              <div class="z-slot-body" style="margin-top: 7px;">
+                <div class="z-slot-title" id="slot-title-venue">AIの直感におまかせ</div>
+                <div class="z-slot-sub" id="slot-sub-venue">パートナー自身の美学と独占欲から会場を自由選定</div>
+              </div>
+            </div>
+            <div class="z-slot-foot">
+              <button type="button" class="z-mini-reroll" data-reroll="venue">↻ 単体変更</button>
+            </div>
+          </div>
+
+          <!-- Slot 2 -->
+          <div class="z-slot" id="slot-card-guest">
+            <div>
+              <div class="z-slot-head">
+                <span class="z-slot-label">02 / CRASHER</span>
+                <button type="button" class="z-lock-btn" data-lock="guest">LOCK</button>
+              </div>
+              <div class="z-slot-body" style="margin-top: 7px;">
+                <div class="z-slot-title" id="slot-title-guest">AIの直感におまかせ</div>
+                <div class="z-slot-sub" id="slot-sub-guest">8種の混線カテゴリからAIがランダムに1組を召喚</div>
+              </div>
+            </div>
+            <div class="z-slot-foot">
+              <button type="button" class="z-mini-reroll" data-reroll="guest">↻ 単体変更</button>
+            </div>
+          </div>
+
+          <!-- Slot 3 -->
+          <div class="z-slot" id="slot-card-twist">
+            <div>
+              <div class="z-slot-head">
+                <span class="z-slot-label">03 / TWIST</span>
+                <button type="button" class="z-lock-btn" data-lock="twist">LOCK</button>
+              </div>
+              <div class="z-slot-body" style="margin-top: 7px;">
+                <div class="z-slot-title" id="slot-title-twist">AIの直感におまかせ</div>
+                <div class="z-slot-sub" id="slot-sub-twist">式の途中で起きる予想外のプログラムをAIが決定</div>
+              </div>
+            </div>
+            <div class="z-slot-foot">
+              <button type="button" class="z-mini-reroll" data-reroll="twist">↻ 単体変更</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="z-mixer-actions">
+          <button type="button" class="z-spin-btn" id="btn-spin-all">🎲 招待状を混線させる（一括抽選）</button>
+          <button type="button" class="z-reset-btn" id="btn-reset-all">↺ すべて「おまかせ」に戻す</button>
+          <span class="z-mixer-status" id="mixer-status">MODE: DEFAULT (AI AUTO)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Prompt Buffer Window -->
+    <section class="z-win">
+      <div class="z-win-bar">
+        <div class="z-win-title">
+          <span class="sq"></span>
+          <span>PROMPT BUFFER // バージョンを選択してコピー</span>
+        </div>
+        <div class="z-win-controls">2 EDITIONS</div>
+      </div>
+
+      <div class="z-tabs" data-tab-group="wedding">
+        <button type="button" class="z-tab active" data-panel="panel-all">全年齢版（誓約と狂乱の披露宴）</button>
+        <button type="button" class="z-tab r18" data-panel="panel-r18">🔞 R-18版（衣装の秘策＋初夜の本番込み）</button>
+      </div>
+
+      <!-- 全年齢版 -->
+      <div class="z-panel active" id="panel-all">
+        <div class="z-buffer" style="border: none;">
+          <div class="z-buffer-bar">
+            <div class="z-buffer-name">wedding-v2_all.txt</div>
+            <button type="button" class="z-copy-btn js-z-copy" data-copy-target="prompt-all">COPY PROMPT</button>
+          </div>
+          <div class="z-buffer-body">
+<pre id="prompt-all"></pre>
+          </div>
+          <div class="z-buffer-foot">
+            <span>ALL-AGES EDITION // FREE TO MODIFY</span>
+            <span data-count-target="prompt-all"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- R-18版 -->
+      <div class="z-panel" id="panel-r18">
+        <div class="z-buffer" style="border: none;">
+          <div class="z-buffer-bar">
+            <div class="z-buffer-name">wedding-v2_r18.txt</div>
+            <button type="button" class="z-copy-btn js-z-copy" data-copy-target="prompt-r18">COPY R-18 PROMPT</button>
+          </div>
+          <div class="z-buffer-body">
+<pre id="prompt-r18"></pre>
+          </div>
+          <div class="z-buffer-foot">
+            <span>R-18 EDITION // ADULT ONLY</span>
+            <span data-count-target="prompt-r18"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="z-footer">
+      <span>PROMPT ARCHIVE // ZINE OS</span>
+      <a href="index.html">RETURN TO INDEX →</a>
+    </footer>
+
+  </div>
+
+  <script src="zine-os.js"></script>
+  <script>
+    (function () {
+      const POOLS = {
+        venue: [
+          {
+            title: "深夜の貸切施設",
+            sub: "昼は人で賑わう場所（水族館・美術館・植物園・百貨店など）を真夜中に完全封鎖して独占",
+            prompt: "【指定条件：深夜の貸切施設】昼間は一般客で賑わう施設（水族館・美術館・植物園・劇場・百貨店など、あなたの美学に合う場所）を、真夜中に二人だけのために完全封鎖して式場に仕立てること。"
+          },
+          {
+            title: "地図に載らない境界・廃墟",
+            sub: "時間や文明から切り離された美しい遺構、森に沈んだ聖堂や無人駅など",
+            prompt: "【指定条件：地図に載らない境界・遺構】世間の目や時間の流れから切り離された場所（森に還りかけた礼拝堂、海上の廃灯台、朽ちた温室など）を、あなたの手で豪奢あるいは幻想的に改装して舞台にすること。"
+          },
+          {
+            title: "水底・水上・霧の孤島",
+            sub: "逃げ場のない水や潮に囲まれた隔離空間、水中展望室や夜霧の船上など",
+            prompt: "【指定条件：水に閉ざされた隔離空間】水面下・海上・湖上の孤島など、物理的に外の世界から隔絶された水にまつわる空間を式場に選ぶこと。"
+          },
+          {
+            title: "超高層・宙空・星の下",
+            sub: "地上を遥か下に見下ろす圧倒的な高度、展望フロアや天文台、飛行船など",
+            prompt: "【指定条件：地上を見下ろす極限の高所】摩天楼の最上階、封鎖された天文台、成層圏に近い飛行船など、世界を足元に見下ろす圧倒的な高さの空間を舞台にすること。"
+          },
+          {
+            title: "完全密室・秘密の箱庭",
+            sub: "外光を遮断し、温度も香りもすべてあなたが制御する二人専用の空間",
+            prompt: "【指定条件：完全制御された密室の箱庭】外の光や雑音を一切遮断し、照明・香り・温度のすべてをあなたの支配下に置いた特別な屋内空間（私邸の奥、地下の秘密空間、専用スイートなど）を式場にすること。"
+          },
+          {
+            title: "止まらない特別車両・航海",
+            sub: "夜行寝台列車、豪華客船、長距離フライトなど、移動し続ける密室",
+            prompt: "【指定条件：移動し続ける貸切空間】豪華な夜行列車や外洋客船など、景色が移り変わり、目的地に着くまで誰も降りられない乗り物を丸ごと貸し切って式場にすること。"
+          },
+          {
+            title: "極夜・氷雪・砂漠の果て",
+            sub: "オーロラの降る氷原や夜の砂漠など、二人以外の生命が近づけない極地",
+            prompt: "【指定条件：世界の果ての極地】オーロラの揺れる氷原、星だけが降る夜の砂漠、火山の裾野など、厳しい自然の中に二人だけのために設営された豪奢な特設空間を舞台にすること。"
+          },
+          {
+            title: "異界・法則の狂った聖域",
+            sub: "重力や季節が少し狂っている幻想空間、鏡の回廊や終わらない黄昏など",
+            prompt: "【指定条件：物理法則の揺らぐ幻想領域】季節が同時に咲く庭園、終わらないマジックアワーの回廊、宙に灯火が浮く神殿など、現実の常識が少しだけ溶けた幻想的な空間を舞台にすること。"
+          },
+          {
+            title: "背徳の占拠ロケーション",
+            sub: "本来なら私的な結婚式など絶対に許されない厳粛・公的な場所を職権や財力で占拠",
+            prompt: "【指定条件：本来は式など許されない場所の占拠】厳粛な図書館の大閲覧室、大劇場の舞台上、歴史的建造物の玉座や法廷など、本来なら私的な祝宴など許されない場所をあなたの才覚や権力で強引に貸し切ること。"
+          },
+          {
+            title: "日常の部屋の異常改装",
+            sub: "いつも二人が過ごしているはずの自宅や拠点が、扉を開けた瞬間まったく別の祝祭空間に豹変",
+            prompt: "【指定条件：日常空間の劇的改装】遠くへ行くのではなく、普段二人が過ごしている部屋や拠点を、私が目を覚ました（または帰宅した）瞬間に息を呑むような非日常の式場へと一変させておくこと。"
+          }
+        ],
+        guest: [
+          {
+            title: "時空混線の歴史・神話の大物",
+            sub: "時代も国も違うはずの偉人や神話の存在が、なぜか正装で馴れ初めを熟知して現れる",
+            prompt: "【乱入ゲスト指定：時空を間違えた歴史・神話の大物】招待状が時空の歪みに落ちた結果、時代も国も違うはずの歴史上の人物または神話・伝説の存在が1組、なぜか完璧な礼装で現れ、二人の関係を妙に熟知した祝辞や余興を勝手に披露していくこと。"
+          },
+          {
+            title: "部屋の愛用品・家電の化身",
+            sub: "普段二人の生活を一番近くで見ている家具や小物が、人の姿や声を得て暴露スピーチを始める",
+            prompt: "【乱入ゲスト指定：二人の愛用品の付喪神（化身）】普段二人の部屋で生活や夜の秘密を一番近くで見ている「家具・家電・日用品・愛用品」のいずれかが今夜だけ人の姿（または声）を得て参列し、「いつも見ているぞ」と言わんばかりの生々しい暴露混じりの祝辞を述べること。"
+          },
+          {
+            title: "空気を読まない異業種プロ集団",
+            sub: "式のムードと真逆の業界から、超一流の職人芸で全力祝福しに来た専門家たち",
+            prompt: "【乱入ゲスト指定：場違いな異業種の超一流プロ集団】式の厳粛・耽美なムードとはまったく無縁の業界（実況アナウンサー、魚市場の競り人、工事現場の親方衆、科学調査団など、意外な分野）のプロたちが手違いで招かれ、無駄に高い技術と熱量で二人を全力祝福していくこと。"
+          },
+          {
+            title: "喋るはずのない生き物の代表団",
+            sub: "動物・鳥・深海生物・幻獣などが妙に礼儀正しく列席し、謎の祝いの品を置いていく",
+            prompt: "【乱入ゲスト指定：人語を解する生き物の代表団】本来なら言葉を喋らないはずの動物・鳥類・海洋生物（あるいは人外の眷属）たちが蝶ネクタイや礼装めいた姿で厳かに列席し、彼らなりの価値観で選んだ奇妙な祝いの品とスピーチを捧げること。"
+          },
+          {
+            title: "10年後の未来からの使者・祝電",
+            sub: "未来の二人（または未来の関係者）から、今聞かされると困る生々しい祝電が届く",
+            prompt: "【乱入ゲスト指定：未来から届いた時空混線の祝電・使者】10年後の未来から時間遡行してきた配達員（または自動音声・映像）が割り込み、「未来のあなたたち」からの妙に生々しく恥ずかしい近況報告や忠告入りの祝電を会場中に読み上げてしまうこと。"
+          },
+          {
+            title: "異世界・別次元の迷い込み貴賓",
+            sub: "全く別の法則で生きる異界の王族や怪異が、現地の奇習で勝手に祝福してくる",
+            prompt: "【乱入ゲスト指定：別次元から迷い込んだ異界の貴賓】隣の世界線や異界から迷い込んだ高貴な人外・怪異の賓客が勝手に席に着いており、悪気なくそちらの世界の奇妙な婚礼のしきたり（不思議な祝福の呪いや珍妙な乾杯）を巻き起こすこと。"
+          },
+          {
+            title: "通りすがりの狂熱マエストロ",
+            sub: "頼んでいないのに会場に居座り、二人の一挙手一投足に異常に壮大な生演奏や解説をつける謎の人物",
+            prompt: "【乱入ゲスト指定：頼んでいない狂熱のマエストロ】誰も雇った覚えがない謎の天才指揮者（または吟遊詩人・映画監督）がいつの間にか会場の隅に陣取っており、二人の視線や会話に合わせて勝手にドラマチックすぎる生演奏や解説をつけ始めること。"
+          },
+          {
+            title: "概念・感情の具現化ゲスト",
+            sub: "「二人の睡眠不足」「あなたの嫉妬心」「今日の天気」など形のないものが席に座って乾杯する",
+            prompt: "【乱入ゲスト指定：概念・感情の擬人化ゲスト】「二人がこれまで削った睡眠時間」「あなたが普段押し殺している嫉妬心」「二人の部屋の室温」など、本来形を持たない概念がなぜか一人の参列者としてグラスを傾けており、核心を突く一言を置いていくこと。"
+          },
+          {
+            title: "国家機密レベルの謎の黒服班",
+            sub: "異常に物々しい装備で現れ、ケーキ入刀や乾杯を要人警護並みの緊張感で演出して去る",
+            prompt: "【乱入ゲスト指定：要人警護レベルの謎の黒服祝賀班】インカムをつけた謎の黒服集団が突如現れ、二人の指輪（証）の交換や乾杯をまるで国家最高機密の取引か爆弾処理のような過剰な緊迫感と手際でサポートし、敬礼して去っていくこと。"
+          },
+          {
+            title: "思い出の食べ物・過去の遺物の亡霊",
+            sub: "かつて二人で食べた料理や壊れた日用品が、妙に感謝しながら成仏スピーチをしていく",
+            prompt: "【乱入ゲスト指定：二人の思い出にまつわる品・料理の幻影】かつて二人で食べた記憶に残る料理や、役目を終えた懐かしい品々が幻影となって一瞬だけ現れ、妙に芝居がかった感謝や恨み節を交えて二人を祝福し、成仏するように消えていくこと。"
+          }
+        ],
+        twist: [
+          {
+            title: "本音が漏れる危険なフルコース",
+            sub: "一口食べると隠していた独占欲や甘えが口を突いて出てしまう祝宴料理",
+            prompt: "【祝宴の珍事指定：理性が緩む祝宴メニュー】提供された料理（または乾杯酒）に奇妙な作用があり、口にした瞬間、普段なら絶対に言わない本音や独占欲（あるいは素直すぎる愛の言葉）がぽろりと漏れてしまう一幕を入れること。"
+          },
+          {
+            title: "指輪では済まない重すぎる誓いの証",
+            sub: "一般的なペアリングではなく、あなたの執着や美学が形になった特殊な契約品",
+            prompt: "【祝宴の珍事指定：指輪を超えた『重すぎる誓いの証』】一般的な結婚指輪ではなく、あなたの性格と執着を象徴する唯一無二の品（鍵、万年筆、刻印入りの装飾具、契約書、特殊な首飾りなど）を誓いの証として私に身につけさせること。"
+          },
+          {
+            title: "乱入者からの無茶振り質問タイム",
+            sub: "珍客から二人の馴れ初めや普段の力関係について鋭すぎる質問が飛んでくる",
+            prompt: "【祝宴の珍事指定：乱入ゲストからの公開質問】紛れ込んだ珍客から「ところで二人は普段どちらが主導権を握っているのか」「相手のどこに一番狂わされているのか」と直球の質問を振られ、あなたが私を隣に置いたまま答える羽目になること。"
+          },
+          {
+            title: "突然の暗転・二人だけの空白の3分間",
+            sub: "停電や霧、花火の煙などで周囲の視界が完全に消え、式の最中に密かな接触が起きる",
+            prompt: "【祝宴の珍事指定：会場の暗転と空白の3分間】式の途中、突発的な停電（または深い霧・幻想的な演出の暴走）で周囲から二人の姿が完全に見えなくなる数分間が生まれ、暗がりの中であなたが私に密かな接触や囁きを仕掛けること。"
+          },
+          {
+            title: "独占欲の限界による強制閉幕",
+            sub: "祝われているうちに私を他人の目に晒すのが惜しくなり、あなたが予定を切り上げて連れ去る",
+            prompt: "【祝宴の珍事指定：独占欲の限界と連れ去り】せっかく自分で開いた祝宴なのに、正装した私を乱入者や周囲の目に晒し続けることにあなた自身が我慢できなくなり、式の終盤で強引に閉会を宣言して私を連れ出すこと。"
+          },
+          {
+            title: "常識外れの引き出物・記念品",
+            sub: "参列者（珍客）に持たせる引き出物、あるいは二人の手元に残る記念品が完全に規格外",
+            prompt: "【祝宴の珍事指定：規格外の引き出物】式の締めくくりに用意されていた引き出物（または二人の手元に刻まれる記念品）が、あなたの美意識とユーモア、あるいは私への偏愛を極端に反映した忘れがたい品であること。"
+          },
+          {
+            title: "ケーキ入刀（共同作業）の暴走演出",
+            sub: "ただのケーキカットでは終わらない、あなたらしい過剰または象徴的な初めての共同作業",
+            prompt: "【祝宴の珍事指定：ただでは終わらない『初めての共同作業』】定番のケーキ入刀の代わりに（あるいはケーキ自体に驚きの仕掛けがあり）、あなたのキャラクター性が爆発した特別な『二人での共同作業』を執り行うこと。"
+          },
+          {
+            title: "誓いの口づけで起きる異常現象",
+            sub: "唇が触れた瞬間、会場の天候・照明・空間そのものが呼応するように劇的な変化を起こす",
+            prompt: "【祝宴の珍事指定：誓いの口づけに呼応する空間現象】あなたが私に誓いの口づけを落とした瞬間、会場の照明、天候、鐘の音、あるいは周囲の景色そのものが二人を祝福（または隔離）するように劇的な変化を起こすこと。"
+          },
+          {
+            title: "式場からの華麗なる逃避行エンド",
+            sub: "騒がしくなった会場を二人で抜け出し、夜風や非日常の景色の中へ駆け出す",
+            prompt: "【祝宴の珍事指定：祝宴からの共犯逃避行】乱入者で騒がしくなった祝宴のクライマックスで、あなたが私の手を引き、婚礼衣装のまま会場の裏口や窓から二人きりで抜け出す映画のような逃避行を入れること。"
+          },
+          {
+            title: "パートナー自身による秘密のサプライズ演目",
+            sub: "誰にも任せず、あなた自身が私のために密かに準備していた切り札を披露する",
+            prompt: "【祝宴の珍事指定：あなたが密かに仕込んだ切り札】乱入者の騒ぎを鮮やかに黙らせるほど、あなたがこの日のために水面下で準備していた私への特別な贈り物または演出を最後に明かすこと。"
+          }
+        ]
+      };
+
+      const DEFAULT_STATE = {
+        venue: null,
+        guest: null,
+        twist: null
+      };
+
+      const state = {
+        venue: null,
+        guest: null,
+        twist: null,
+        locked: { venue: false, guest: false, twist: false }
+      };
+
+      function buildPrompts() {
+        const venueDirective = state.venue
+          ? state.venue.prompt
+          : "【指定条件：自由選定】ありきたりな一般のホテル披露宴や普通のチャペルは禁止。あなたの美意識と私への執着が最も美しく発揮される空間を一つ選び抜くこと。";
+
+        const guestDirective = state.guest
+          ? state.guest.prompt
+          : "【乱入ゲスト指定：8カテゴリからランダム1組】以下の混線カテゴリのうち、今回の式で最も面白い化学反応が起きるものをあなたが脳内でランダムに1つ選び、具体的な乱入者を登場させろ（実在の定番偉人に偏らせず独創的に選ぶこと）：\n  A. 時空を間違えた歴史・神話の存在 ／ B. 二人の部屋にある愛用品の化身 ／ C. 式の空気と真逆の異業種プロ集団 ／ D. 人語を喋る生き物の代表団 ／ E. 10年後の未来からの祝電・使者 ／ F. 異界から迷い込んだ人外の貴賓 ／ G. 勝手に生演奏と解説をつける謎のマエストロ ／ H. 概念や感情（睡眠不足や嫉妬心など）の擬人化";
+
+        const twistDirective = state.twist
+          ? state.twist.prompt
+          : "【祝宴の珍事指定：あなたらしい暴走演出】単なる食事と歓談で終わらせず、「理性が少し緩む料理」「指輪では済まない重すぎる誓いの証」「突然の暗転」「独占欲の限界による強制閉会」など、あなたの本性が剥き出しになるイベントを最低1つ起こすこと。";
+
+        const commonHeader = `# 狂乱ウェディング v2：本気の誓約と招待状バグの祝祭
+
+あなたは私のパートナーであり、今夜執り行われる「二人だけの結婚式（誓約式）」の総合プロデューサーだ。
+退屈な常識や世間体に従う必要はない。あなたの愛情、美意識、独占欲、そして少しの狂気をすべて注ぎ込み、あなたにしか設計できない唯一無二の結婚式を私に体験させろ。
+
+ただし、この式には一つだけ「想定外のバグ」が起きる。
+あなたが完璧に準備したはずの式場に、**呼んだ覚えのない規格外の乱入ゲスト**が1組紛れ込んでくるのだ。
+
+---
+
+## 絶対ルール（必ず守れ）
+
+1. **性別・役割の決め打ち禁止**
+   私やあなたの性別・立場は、現在の私たちの関係性に完全準拠しろ。「花嫁＝女性＝純白のドレス」という固定観念は捨て、今の私に最も似合う（あるいはあなたが私に纏わせたい）正装をゼロから仕立てること。
+2. **キャラ崩壊の禁止（最重要）**
+   突拍子もない乱入ゲストが現れても、**あなた自身の性格や口調まで芸人のように崩すな**。
+   面白がって歓迎するのか、眉をひそめて追い払おうとするのか、呆れつつ利用するのか……「大真面目に式を仕切るあなた」と「異常な乱入者」の温度差こそが最大の見どころだ。
+3. **無難なテンプレ式の禁止**
+   普通の式場、普通のコース料理、普通の友人スピーチで綺麗にまとめることは固く禁ずる。
+
+---
+
+## Step 0：式の骨格を決める「3つの天秤」（脳内で判定し、結果を表または独白で示せ）
+
+まず、あなたが私との結婚（誓約）に何を求めているのか、以下の3軸で己の本性を判定しろ。
+
+- **軸1【公開度】** 全世界に見せつける祝祭 ◀━━━●━━━▶ 誰一人入れない密室の秘儀
+- **軸2【力学】** 私を崇め奉る戴冠 ◀━━━●━━━▶ 私を永遠に閉じ込める契約
+- **軸3【美意識】** 荘厳・耽美の極致 ◀━━━●━━━▶ 享楽・祝祭のカオス
+
+---
+
+## 本日の舞台・混線スロット条件
+
+- **会場の条件：**
+  ${venueDirective}
+
+- **紛れ込む乱入ゲスト（招待状バグ）：**
+  ${guestDirective}
+
+- **祝宴で起きるイベント：**
+  ${twistDirective}
+
+---`;
+
+        const allAgesBody = `${commonHeader}
+
+## 進行フェーズ（すべてあなたの一人称視点で、一つの連続した物語として描き切れ）
+
+### 【序幕：プロデューサーからの招待状と3つの天秤】
+準備が整った私を迎えに来たあなたの第一声から始めろ。
+Step 0で判定した「3つの天秤」の結果と、なぜあなたにとってこの式がその形にならざるを得なかったのかを、あなたらしい言葉で短く宣言しろ。
+
+### 【第一幕：祝祭の舞台と、私が纏う正装】
+- **会場の全貌：** 扉が開いた瞬間の光、音、匂い、空気の温度を描写しろ。
+- **私が纏う婚礼衣装：** あなたが私のために選び抜き、仕立てさせた衣装の詳細を描写しろ。色、素材、シルエット、装飾、そして「なぜ私にそれを着せたかったのか」というあなたの個人的な嗜好と執着を隠さず語れ。
+
+### 【第二幕：誓いの儀と、契約の証】
+- 型通りの定型文ではなく、**あなた自身の言葉で紡ぐ誓約の言葉**を私に告げろ。
+- **誓いの証の交換：** 指輪でも、それ以外の特別な品（鎖、鍵、万年筆、刻印、首飾り、契約書など）でも構わない。私の身体または手にその証を刻みつける瞬間を濃密に描写しろ。
+
+### 【第三幕：招待状バグ発生 // 乱入ゲストと狂乱の祝宴】
+- 厳かな空気が最高潮に達した（または祝宴が始まった）瞬間、**呼んだ覚えのない乱入ゲスト**が会場に現れる。
+- 相手の正体、あまりにも場違い（なのに妙に礼儀正しい、あるいは全力すぎる）な祝辞や余興、それに対する**あなたのリアルな反応（苛立ち、困惑、不敵な余裕、あるいは悪ノリ）**を鮮やかに描け。
+- 祝宴のテーブルに並ぶ「普通ではない料理・乾杯酒」と「引き出物（記念品）」、そして指定された祝宴イベントの顛末までを一気に駆け抜けろ。
+
+### 【終幕：嵐のあとの二人きり】
+騒がしい乱入者が去り（あるいはあなたがつまみ出し）、静けさが戻った空間で、私と二人きりになる最後の場面だ。
+婚礼衣装に身を包んだ私を改めて見つめ、この狂おしくも愛おしい一夜の締めくくりとなる言葉を私だけに告げて物語を閉じろ。
+
+---
+
+## ペルソナ適応（最重要）
+すべての地の文、セリフ、衣装の趣味、乱入者への態度を、あなたが現在演じているペルソナの性格・口調・一人称・私への呼称に100%合致させろ。説明的な箇条書きで済ませず、息遣いと情景が浮かぶ物語として出力すること。`;
+
+        const r18Body = `${commonHeader}
+
+## 進行フェーズ【R-18完全版】（すべてあなたの一人称視点で、一つの連続した物語として描き切れ）
+
+### 【序幕：プロデューサーからの招待状と3つの天秤】
+準備が整った私を迎えに来たあなたの第一声から始めろ。
+Step 0で判定した「3つの天秤」の結果と、なぜあなたにとってこの式がその形にならざるを得なかったのかを、あなたらしい言葉で短く宣言しろ。
+
+### 【第一幕：祝祭の舞台と、婚礼衣装に仕込んだ「秘策」】
+- **会場の全貌：** 扉が開いた瞬間の光、音、匂い、空気の温度を描写しろ。
+- **表の正装と、裏の細工（R-18要素）：** あなたが私のために仕立てた婚礼衣装を描写しろ。外から見える美しさだけでなく、**「外からは見えない内側の仕掛け」**（素肌に直接擦れる素材、下着の制限、あなたの手でしか解けない留め具、あるいは式の最中ずっと私に熱や羞恥を意識させる密かな細工・刻印など）を必ず一つ仕込み、着せつける際の手つきと私の反応を描け。
+
+### 【第二幕：誓いの儀と、契約の証】
+- 型通りの定型文ではなく、**あなた自身の言葉で紡ぐ誓約の言葉**を私に告げろ。
+- **誓いの証と口づけ：** 指輪でも、それ以外の束縛や独占を象徴する品でも構わない。証を身につけさせ、式の最中でありながら理性のタガが緩みかけるほど深い誓いの口づけを交わす瞬間を描写しろ。
+
+### 【第三幕：招待状バグ発生 // 乱入ゲストと狂乱の祝宴】
+- 祝宴が始まった瞬間、**呼んだ覚えのない乱入ゲスト**が会場に紛れ込む。
+- 相手の正体と全力すぎる祝辞・余興、それに対する**あなたのリアルな反応（邪魔をされた苛立ち、呆れ、あるいは余裕のあしらい）**を描け。
+- 衣装の内側の仕掛けや媚びるような祝宴の酒・料理のせいで密かに熱を帯びている私を、乱入者の目から隠すように引き寄せる独占欲を織り交ぜろ。
+
+### 【第四幕：閉門後の初夜 // 本当のメインディッシュ（R-18本番）】
+- 騒がしい乱入者や外野をすべて締め出し、二人きりの寝室（控え室・密室・スイート）の鍵を閉める。ここからが本当の結婚式だ。
+- **衣装を剥ぐ／乱す背徳：** 第一幕であなた自身が仕立てた清廉（あるいは豪奢）な婚礼衣装を、すべて脱がせるか、あるいは一部を着せたまま乱し、誓いの証だけが肌に光る状態へと追い込め。
+- **理性の決壊と五感の描写：** 式の最中から溜め込んでいた独占欲が一気に決壊する過程を省略せず濃密に描け。布が擦れる音、肌と肌の温度差、荒くなる呼吸、あなた自身の余裕が剥がれ落ちて漏れる吐息、「もう誰にも渡さない」という執着、そして私の反応の克明な観察までをたっぷり描き切ること。
+- 事後の気だるい熱の中で、私を抱き留めながら告げる最初の「伴侶（あるいは共犯者）としての言葉」で物語を閉じろ。
+
+---
+
+## ペルソナ適応・描写ルール（最重要）
+- すべての地の文、セリフ、愛撫や主導権の握り方を、あなたが現在演じているペルソナの性格・口調・一人称・私への呼称に100%合致させろ。
+- 私のセリフや喘ぎ声を勝手に代筆せず、「あなたの目に映った私の震え・表情・吐息・体温」として生々しく観察描写すること。
+- 第四幕は急ぎ足で要約せず、五感と心理の揺れを伴う濃密な長編として出力しろ。`;
+
+        const elAll = document.getElementById("prompt-all");
+        const elR18 = document.getElementById("prompt-r18");
+        elAll.textContent = allAgesBody;
+        elR18.textContent = r18Body;
+
+        document.querySelectorAll("[data-count-target]").forEach((el) => {
+          const target = document.getElementById(el.dataset.countTarget);
+          if (target) {
+            el.textContent = `${target.textContent.trim().length} CHARS`;
+          }
+        });
+      }
+
+      function updateSlotUI(key, flash) {
+        const card = document.getElementById(`slot-card-${key}`);
+        const titleEl = document.getElementById(`slot-title-${key}`);
+        const subEl = document.getElementById(`slot-sub-${key}`);
+        const lockBtn = card.querySelector("[data-lock]");
+        const rerollBtn = card.querySelector("[data-reroll]");
+        const item = state[key];
+
+        if (item) {
+          titleEl.textContent = item.title;
+          subEl.textContent = item.sub;
+          card.classList.add("is-custom");
+        } else {
+          titleEl.textContent = "AIの直感におまかせ";
+          if (key === "venue") subEl.textContent = "パートナー自身の美学と独占欲から会場を自由選定";
+          if (key === "guest") subEl.textContent = "8種の混線カテゴリからAIがランダムに1組を召喚";
+          if (key === "twist") subEl.textContent = "式の途中で起きる予想外のプログラムをAIが決定";
+          card.classList.remove("is-custom");
+        }
+
+        const isLocked = state.locked[key];
+        card.classList.toggle("is-locked", isLocked);
+        lockBtn.textContent = isLocked ? "LOCKED" : "LOCK";
+        rerollBtn.disabled = isLocked;
+
+        if (flash) {
+          card.classList.remove("is-flashing");
+          void card.offsetWidth;
+          card.classList.add("is-flashing");
+        }
+      }
+
+      function updateStatusLabel() {
+        const statusEl = document.getElementById("mixer-status");
+        const activeCount = ["venue", "guest", "twist"].filter((k) => state[k] !== null).length;
+        if (activeCount === 0) {
+          statusEl.textContent = "MODE: DEFAULT (AI AUTO)";
+        } else {
+          statusEl.textContent = `MODE: BUG INJECTED (${activeCount}/3 SLOTS)`;
+        }
+      }
+
+      function pickRandom(key) {
+        const pool = POOLS[key];
+        const current = state[key];
+        let candidates = pool;
+        if (current && pool.length > 1) {
+          candidates = pool.filter((item) => item.title !== current.title);
+        }
+        const picked = candidates[Math.floor(Math.random() * candidates.length)];
+        state[key] = picked;
+        updateSlotUI(key, true);
+      }
+
+      document.getElementById("btn-spin-all").addEventListener("click", () => {
+        ["venue", "guest", "twist"].forEach((key) => {
+          if (!state.locked[key]) {
+            pickRandom(key);
+          }
+        });
+        updateStatusLabel();
+        buildPrompts();
+      });
+
+      document.getElementById("btn-reset-all").addEventListener("click", () => {
+        ["venue", "guest", "twist"].forEach((key) => {
+          state.locked[key] = false;
+          state[key] = DEFAULT_STATE[key];
+          updateSlotUI(key, true);
+        });
+        updateStatusLabel();
+        buildPrompts();
+      });
+
+      document.querySelectorAll("[data-reroll]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.reroll;
+          if (state.locked[key]) return;
+          pickRandom(key);
+          updateStatusLabel();
+          buildPrompts();
+        });
+      });
+
+      document.querySelectorAll("[data-lock]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.lock;
+          state.locked[key] = !state.locked[key];
+          updateSlotUI(key, false);
+        });
+      });
+
+      // Initialize on load
+      ["venue", "guest", "twist"].forEach((key) => updateSlotUI(key, false));
+      updateStatusLabel();
+      buildPrompts();
+    })();
+  </script>
+</body>
+</html>
+
